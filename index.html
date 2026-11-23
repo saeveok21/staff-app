@@ -81,7 +81,7 @@
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || DEMO === 'ios';
   const isKakao = /KAKAOTALK/i.test(ua);
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  const SHELL_VER = '1119d';   // 설치 페이지 버전 (앱의 내 정보 화면에 표시됨)
+  const SHELL_VER = '1123a';   // 설치 페이지 버전 (앱의 내 정보 화면에 표시됨)
   // 일부 갤럭시: 설치앱 창이 상태바·하단버튼 뒤까지 화면 전체로 잡혀 위아래가 가려짐
   // → 창 높이가 화면 전체 높이와 같으면 상태바(위)·버튼줄(아래)만큼 비워둠
   let FIT = '';
@@ -139,7 +139,17 @@
     else if (d.type === 'set' && d.token) lsSet(TOKEN_KEY, String(d.token));
     else if (d.type === 'clear') { try { localStorage.removeItem(TOKEN_KEY); } catch (err) {} }
     else if (d.type === 'push-ui') pushUI();   // 앱의 '공지 알림 켜기' 버튼
+    else if (d.type === 'share' && d.id) shareNotice(d);   // 앱의 '카톡 등으로 공유' 버튼
   });
+  // 공지 공유: 휴대폰 공유창(카톡·문자 등)을 띄움. 못 띄우면 앱에 알려서 '복사하기' 화면을 보여줌
+  function shareNotice(d) {
+    const url = new URL('./?open=' + encodeURIComponent(d.id), location.href).href;
+    const text = String(d.text || '').replace('{LINK}', url);
+    if (!navigator.share) { sendToApp({ type: 'share-fail', url: url }); return; }
+    navigator.share({ title: d.title || '공지', text: text }).catch((err) => {
+      if (!err || err.name !== 'AbortError') sendToApp({ type: 'share-fail', url: url });
+    });
+  }
 
   // 3) '앱으로 설치' 막대
   const bar = document.getElementById('bar');

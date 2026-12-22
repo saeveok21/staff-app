@@ -19,6 +19,11 @@
 <script>
   // 직원앱과 같은 Apps Script 주소 (직원앱 index.html의 APP_URL과 똑같이)
   const APP_URL = 'https://script.google.com/macros/s/AKfycbyWRu1XTV-DALKGkW0rJUSSk54liK8jXLH_0TNZaICjFAUQiudPsJEXk0fevsJzy-u4Nw/exec';
+  // 직원앱(설치한 앱) 안에서 이 페이지가 열렸으면 직원앱 첫 화면으로 돌려보냄
+  // (예약 주소가 직원앱 주소 안에 있어서, 휴대폰이 직원앱 창으로 열어버리는 경우)
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+    location.replace('../');
+  }
   const frame = document.getElementById('app');
   frame.onload = () => { const w = document.getElementById('wait'); if (w) w.remove(); };
   frame.src = APP_URL + '?mode=book';

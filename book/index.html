@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f3ee">
+<title>체험단 방문 예약</title>
+<meta property="og:title" content="체험단 방문 예약">
+<meta property="og:description" content="이름과 휴대폰 뒷자리로 방문 날짜·시간을 예약해주세요">
+<style>
+  html, body { margin: 0; height: 100%; background: #f5f3ee; overflow: hidden; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #f5f3ee; }
+  #wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #9aa09c; font: 15px -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+</style>
+</head>
+<body>
+<div id="wait">불러오는 중…</div>
+<iframe id="app" title="체험단 방문 예약" allow="clipboard-write"></iframe>
+<script>
+  // 직원앱과 같은 Apps Script 주소 (직원앱 index.html의 APP_URL과 똑같이)
+  const APP_URL = 'https://script.google.com/macros/s/AKfycbyWRu1XTV-DALKGkW0rJUSSk54liK8jXLH_0TNZaICjFAUQiudPsJEXk0fevsJzy-u4Nw/exec';
+  const frame = document.getElementById('app');
+  frame.onload = () => { const w = document.getElementById('wait'); if (w) w.remove(); };
+  frame.src = APP_URL + '?mode=book';
+</script>
+</body>
+</html>

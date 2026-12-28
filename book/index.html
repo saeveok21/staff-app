@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -7,26 +7,227 @@
 <title>체험단 방문 예약</title>
 <meta property="og:title" content="체험단 방문 예약">
 <meta property="og:description" content="이름과 휴대폰 뒷자리로 방문 날짜·시간을 예약해주세요">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  html, body { margin: 0; height: 100%; background: #f5f3ee; overflow: hidden; }
-  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #f5f3ee; }
-  #wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #9aa09c; font: 15px -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+  :root{
+    --bg:#f5f3ee; --card:#fff; --ink:#1c1f1e; --sub:#6a6f6c; --faint:#a3a8a4; --line:#e7e3da;
+    --accent:#1f6b58; --accent-soft:#e2efea; --danger:#b42318; --danger-soft:#fdecea; --r:16px;
+    --shadow:0 1px 2px rgba(20,30,25,.05),0 2px 10px rgba(20,30,25,.04);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5;overscroll-behavior:none}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:520px;margin:0 auto;padding:22px 16px 120px}
+  .store{font-size:14px;font-weight:700;color:var(--accent)}
+  h1{font-size:24px;font-weight:800;letter-spacing:-.03em;margin:2px 0 18px}
+  h2{font-size:16px;font-weight:800;margin:22px 2px 10px;letter-spacing:-.02em}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 16px;margin-bottom:12px}
+  .muted{color:var(--sub)} .small{font-size:13px}
+  label.f{display:block;margin-bottom:14px}
+  label.f span{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+  .input{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-size:16px;outline:none}
+  .input:focus{border-color:var(--accent)}
+  textarea.input{min-height:90px;resize:vertical;line-height:1.55}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;width:100%}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.danger{color:var(--danger);border-color:#f2c7c2}
+  .btn:disabled{opacity:.55}
+  .err{background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+  .guide{white-space:pre-wrap;font-size:14px;color:var(--sub)}
+  .dates{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+  .dates::-webkit-scrollbar{display:none}
+  .d{flex:0 0 auto;width:62px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 0 7px;text-align:center}
+  .d b{display:block;font-size:17px;letter-spacing:-.02em}
+  .d small{display:block;font-size:12px;color:var(--sub);font-weight:600}
+  .d.sun small,.d.sun b{color:#c0392b} .d.sat small,.d.sat b{color:#2a5ca8}
+  .d.on{background:var(--accent);border-color:var(--accent)} .d.on b,.d.on small{color:#fff}
+  .d:disabled{background:#efede8;border-color:#efede8}
+  .d:disabled b{color:var(--faint)} .d:disabled small{color:var(--faint)}
+  .month{font-size:13px;font-weight:700;color:var(--sub);margin:0 2px 6px}
+  .times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .t{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 0;font-weight:700;font-size:15px}
+  .t.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .t:disabled{background:#efede8;border-color:#efede8;color:var(--faint);text-decoration:line-through}
+  .stepper{display:flex;align-items:center;gap:14px}
+  .stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:700;line-height:1}
+  .stepper b{font-size:22px;min-width:56px;text-align:center}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(245,243,238,.96);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .bar .in{max-width:520px;margin:0 auto}
+  .sum{display:grid;grid-template-columns:72px 1fr;gap:8px 10px;font-size:15px}
+  .sum dt{color:var(--sub);font-weight:600} .sum dd{margin:0;font-weight:700}
+  .ok-ic{width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;margin-bottom:12px}
+  .loading{text-align:center;color:var(--faint);padding:60px 0}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1c1f1e;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:80;width:max-content;max-width:90vw;text-align:center}
+  .row{display:flex;gap:8px}
 </style>
 </head>
 <body>
-<div id="wait">불러오는 중…</div>
-<iframe id="app" title="체험단 방문 예약" allow="clipboard-write"></iframe>
+<div class="wrap" id="root"><div class="loading">불러오는 중…</div></div>
 <script>
-  // 직원앱과 같은 Apps Script 주소 (직원앱 index.html의 APP_URL과 똑같이)
-  const APP_URL = 'https://script.google.com/macros/s/AKfycbyWRu1XTV-DALKGkW0rJUSSk54liK8jXLH_0TNZaICjFAUQiudPsJEXk0fevsJzy-u4Nw/exec';
-  // 직원앱(설치한 앱) 안에서 이 페이지가 열렸으면 직원앱 첫 화면으로 돌려보냄
-  // (예약 주소가 직원앱 주소 안에 있어서, 휴대폰이 직원앱 창으로 열어버리는 경우)
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-    location.replace('../');
-  }
-  const frame = document.getElementById('app');
-  frame.onload = () => { const w = document.getElementById('wait'); if (w) w.remove(); };
-  frame.src = APP_URL + '?mode=book';
+// 직원앱(설치한 앱) 안에서 이 페이지가 열렸으면 직원앱 첫 화면으로 돌려보냄
+if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) location.replace('../');
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = {
+  get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k){ try { localStorage.removeItem(k); } catch (e) {} }
+};
+let T = LS.get('bk_token');   // 체험단 확인 정보 (하루 동안 유지)
+let V = null;                 // 서버가 준 내 예약·예약 가능한 시간
+let INFO = { storeName: '', guide: '' };
+let SEL = { date: '', time: '' }, PEOPLE = 2, MSG = '', EDIT = false;
+
+// 직원앱과 같은 Apps Script 주소 (직원앱 index.html의 APP_URL과 똑같이)
+const APP_URL = 'https://script.google.com/macros/s/AKfycbyWRu1XTV-DALKGkW0rJUSSk54liK8jXLH_0TNZaICjFAUQiudPsJEXk0fevsJzy-u4Nw/exec';
+// 구글 로그인 정보 없이 직접 주고받음 → 구글 계정이 여러 개 로그인된 브라우저에서도 열림
+function api(action, p){
+  return fetch(APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, token: T || '', p: p || {} }), credentials: 'omit', redirect: 'follow' })
+    .catch(() => { throw new Error('인터넷 연결을 확인한 뒤 다시 시도해주세요'); })
+    .then(r => r.json().catch(() => { throw new Error('서버 응답을 읽지 못했어요. 잠시 뒤 다시 시도해주세요'); }))
+    .then(r => { if (r && r.ok) return r.data; const e = new Error((r && r.error) || '오류가 났어요'); e.res = r; throw e; });
+}
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+function busy(btn, on, label){ if (!btn) return; btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = label || '처리 중…'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; }
+const md = d => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
+const when = b => md(b.date) + '(' + b.wd + ') ' + b.time;
+function head(){ return `<div class="store">${esc(INFO.storeName || '매장')}</div><h1>체험단 방문 예약</h1>`; }
+function guideCard(){ return INFO.guide ? `<div class="card"><div class="small" style="font-weight:700;margin-bottom:6px">방문 안내</div><div class="guide">${esc(INFO.guide)}</div></div>` : ''; }
+function setBar(html){ let b = $('#bar'); if (!html) { if (b) b.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'bar'; b.className = 'bar'; document.body.appendChild(b); } b.innerHTML = '<div class="in">' + html + '</div>'; }
+
+/* 1) 본인 확인 */
+function showLogin(err){
+  setBar('');
+  $('#root').innerHTML = head() + `
+    <form class="card" id="lf">
+      <p class="muted small" style="margin:0 0 14px">체험단 선정 때 알려주신 <b>이름</b>과 <b>휴대폰 번호 뒷자리 4자리</b>를 입력해주세요.</p>
+      ${err ? '<div class="err">' + esc(err) + '</div>' : ''}
+      <label class="f"><span>이름</span><input class="input" name="name" autocomplete="name" required></label>
+      <label class="f"><span>휴대폰 뒷자리 4자리</span><input class="input" name="last4" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="예: 1234" required></label>
+      <button class="btn primary" type="submit">확인</button>
+    </form>${guideCard()}`;
+  $('#lf').onsubmit = e => {
+    e.preventDefault();
+    const f = e.target, btn = $('button', f);
+    busy(btn, true, '확인 중…');
+    T = null;
+    api('bkLogin', { name: f.name.value, last4: f.last4.value }).then(d => {
+      T = d.token; LS.set('bk_token', T); V = d; EDIT = false; route();
+    }).catch(err => showLogin(err.message));
+  };
+}
+
+function route(){
+  if (V.done) return showDone();
+  if (V.booking && !EDIT) return showBooking();
+  showForm();
+}
+
+/* 2) 이미 예약이 있을 때 */
+function showBooking(justSaved){
+  setBar('');
+  const b = V.booking;
+  $('#root').innerHTML = head() + `
+    <div class="card">
+      ${justSaved ? '<div class="ok-ic">✓</div><div style="font-size:19px;font-weight:800;margin-bottom:4px">예약이 완료되었어요</div><p class="muted small" style="margin:0 0 14px">' + esc(V.name) + '님, 방문 날 뵙겠습니다.</p>' : '<div style="font-size:17px;font-weight:800;margin-bottom:12px">' + esc(V.name) + '님의 예약</div>'}
+      <dl class="sum" style="margin:0"><dt>날짜·시간</dt><dd>${esc(when(b))}</dd><dt>인원</dt><dd>${b.people}명</dd>${b.msg ? '<dt>요청사항</dt><dd style="font-weight:500;white-space:pre-wrap">' + esc(b.msg) + '</dd>' : ''}</dl>
+    </div>
+    <div class="row"><button class="btn" id="chg">날짜·시간 바꾸기</button><button class="btn danger" id="cnl">예약 취소</button></div>
+    <p class="muted small" style="margin:14px 2px">예약을 바꾸거나 취소하려면 언제든 이 페이지에서 이름과 휴대폰 뒷자리를 다시 입력하면 돼요.</p>
+    ${guideCard()}
+    <button class="btn" id="out" style="margin-top:4px;border:0;background:none;color:var(--sub);font-weight:600">처음 화면으로</button>`;
+  $('#chg').onclick = () => { EDIT = true; SEL = { date: b.date, time: b.time }; PEOPLE = b.people; MSG = b.msg; showForm(); };
+  $('#cnl').onclick = e => {
+    if (!confirm(when(b) + ' 예약을 취소할까요?')) return;
+    busy(e.target, true);
+    api('bkCancel').then(d => { V = d; EDIT = false; SEL = { date: '', time: '' }; toast('예약을 취소했어요'); route(); })
+      .catch(err => { busy(e.target, false); toast(err.message); });
+  };
+  $('#out').onclick = logout;
+}
+function showDone(){
+  setBar('');
+  const b = V.booking;
+  $('#root').innerHTML = head() + `<div class="card"><div class="ok-ic">✓</div>
+    <div style="font-size:18px;font-weight:800;margin-bottom:6px">${b.visit === '방문' ? '방문해 주셔서 감사합니다' : '이미 확인된 예약이에요'}</div>
+    <p class="muted small" style="margin:0">${esc(when(b))} 예약${b.visit === '방문' ? '으로 방문이 확인되었어요.' : '이에요. 다시 예약하려면 매장에 문의해주세요.'}</p></div>
+    <button class="btn" id="out">처음 화면으로</button>`;
+  $('#out').onclick = logout;
+}
+function logout(){ T = null; V = null; LS.del('bk_token'); EDIT = false; showLogin(); }
+
+/* 3) 날짜·시간 고르기 */
+function showForm(){
+  const days = V.slots || [];
+  const openDays = days.filter(d => d.times.some(t => t.ok));
+  if (!SEL.date || !days.some(d => d.date === SEL.date && !d.note)) SEL.date = openDays.length ? openDays[0].date : '';
+  const day = days.find(d => d.date === SEL.date);
+  if (day && SEL.time && !day.times.some(t => t.t === SEL.time && t.ok)) SEL.time = '';
+  let monthLabel = '';
+  $('#root').innerHTML = head() + `
+    <p class="muted small" style="margin:-8px 2px 4px">${esc(V.name)}님, 방문하실 날짜와 시간을 골라주세요.</p>
+    ${EDIT ? '<p class="small" style="margin:0 2px 4px;font-weight:700;color:var(--accent)">지금 예약: ' + esc(when(V.booking)) + ' → 바꿀 시간을 골라주세요</p>' : ''}
+    <h2>날짜</h2>
+    <div class="month" id="month"></div>
+    <div class="dates" id="dates">${days.map(d => {
+      const n = new Date(d.date + 'T00:00:00').getDay();
+      return `<button class="d${d.date === SEL.date ? ' on' : ''}${n === 0 ? ' sun' : n === 6 ? ' sat' : ''}" data-d="${d.date}" ${d.note ? 'disabled' : ''}><small>${d.wd}</small><b>${Number(d.date.slice(8, 10))}</b><small>${d.note ? esc(d.note) : '&nbsp;'}</small></button>`;
+    }).join('')}</div>
+    <h2>시간</h2>
+    ${day ? `<div class="times">${day.times.map(t => `<button class="t${t.t === SEL.time ? ' on' : ''}" data-t="${t.t}" ${t.ok ? '' : 'disabled'}>${t.t}</button>`).join('')}</div>
+      <p class="muted small" style="margin:8px 2px 0">회색 시간은 이미 예약되었거나 예약할 수 없는 시간이에요.</p>`
+      : '<div class="card muted small">지금 예약할 수 있는 날짜가 없어요. 매장에 문의해주세요.</div>'}
+    <h2>인원</h2>
+    <div class="card"><div class="stepper"><button type="button" id="pm">−</button><b id="pv">${PEOPLE}명</b><button type="button" id="pp">+</button></div></div>
+    <h2>사전 문의·요청사항 <span class="muted small" style="font-weight:600">(없으면 비워두세요)</span></h2>
+    <textarea class="input" id="msg" maxlength="500" placeholder="예: 아이와 함께 가요, 주차 가능한가요?">${esc(MSG)}</textarea>
+    ${EDIT ? '<button class="btn" id="back" style="margin-top:14px">바꾸지 않고 돌아가기</button>' : ''}`;
+  // 화면에 보이는 첫 날짜의 달 표시
+  const dates = $('#dates'), month = $('#month');
+  const showMonth = () => {
+    const btns = $$('.d', dates), left = dates.scrollLeft;
+    const first = btns.find(b => b.offsetLeft + b.offsetWidth > left + 20) || btns[0];
+    if (first) { const k = first.dataset.d; month.textContent = k.slice(0, 4) + '년 ' + Number(k.slice(5, 7)) + '월'; }
+  };
+  dates.addEventListener('scroll', showMonth, { passive: true });
+  const on = $('.d.on', dates); if (on) dates.scrollLeft = Math.max(0, on.offsetLeft - 16);
+  showMonth();
+  $$('[data-d]').forEach(b => b.onclick = () => { SEL.date = b.dataset.d; SEL.time = ''; MSG = $('#msg').value; showForm(); });
+  $$('[data-t]').forEach(b => b.onclick = () => { SEL.time = b.dataset.t; $$('.t.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); updateBar(); });
+  $('#pm').onclick = () => { PEOPLE = Math.max(1, PEOPLE - 1); $('#pv').textContent = PEOPLE + '명'; updateBar(); };
+  $('#pp').onclick = () => { PEOPLE = Math.min(50, PEOPLE + 1); $('#pv').textContent = PEOPLE + '명'; updateBar(); };
+  $('#msg').oninput = e => { MSG = e.target.value; };
+  if ($('#back')) $('#back').onclick = () => { EDIT = false; route(); };
+  updateBar();
+}
+function updateBar(){
+  const day = (V.slots || []).find(d => d.date === SEL.date);
+  const ready = day && SEL.time;
+  setBar(`<button class="btn primary" id="go" ${ready ? '' : 'disabled'}>${ready ? esc(md(SEL.date) + '(' + day.wd + ') ' + SEL.time + ' · ' + PEOPLE + '명 ' + (EDIT ? '으로 바꾸기' : '예약하기')) : '시간을 골라주세요'}</button>`);
+  if (!ready) return;
+  $('#go').onclick = e => {
+    MSG = $('#msg') ? $('#msg').value : MSG;
+    busy(e.target, true, '예약하는 중…');
+    api('bkSave', { date: SEL.date, time: SEL.time, people: PEOPLE, msg: MSG }).then(d => {
+      V = d; EDIT = false; showBooking(true); window.scrollTo(0, 0);
+    }).catch(err => {
+      if (err.res && err.res.taken && err.res.data) { V = err.res.data; SEL.time = ''; showForm(); }
+      else busy(e.target, false);
+      toast(err.message);
+    });
+  };
+}
+
+/* 시작 */
+function start(){
+  api('bkInfo').then(i => { INFO = i || INFO; if (INFO.storeName) document.title = INFO.storeName + ' 체험단 방문 예약'; }).catch(() => {}).then(() => {
+    if (!T) return showLogin();
+    api('bkSlots').then(d => { V = d; route(); }).catch(() => { LS.del('bk_token'); T = null; showLogin(); });
+  });
+}
+start();
 </script>
 </body>
 </html>
